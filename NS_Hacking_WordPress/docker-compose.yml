@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mariadb:10.11
+    stdin_open: true
+    tty: true
+    networks:
+      int_net:
+        ipv4_address: 172.20.0.10
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ./db_data:/var/lib/mysql
+  target:
+    build: ./target
+    image: tommaso1606/ns_hacking_wordpress-target:latest
+    stdin_open: true
+    tty: true
+    ports:
+      - ${WP_PORT}:80
+    networks:
+      int_net:
+        ipv4_address: 172.20.0.20
+      ext_net:
+        ipv4_address: 172.10.0.20
+    depends_on:
+      - db
+    environment:
+      - WORDPRESS_DB_HOST=${DB_HOST}
+      - WORDPRESS_DB_USER=${DB_USER}
+      - WORDPRESS_DB_PASSWORD=${DB_PASSWORD}
+      - WORDPRESS_DB_NAME=${DB_NAME}
+    volumes:
+      - ./target_data:/var/www/html
+  attacker:
+    build: ./attacker
+    image: tommaso1606/ns_hacking_wordpress-attacker:latest
+    stdin_open: true
+    tty: true
+    networks:
+      ext_net:
+        ipv4_address: 172.10.0.10
+networks:
+  int_net:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  ext_net:
+    ipam:
+      config:
+        - subnet: 172.10.0.0/24
+volumes:
+  db_data: null
+  target_data: null
