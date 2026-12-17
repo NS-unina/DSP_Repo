@@ -1,5 +1,3 @@
-# DSP Lab: Hacking WordPress
-
 ## Panoramica dell'infrastruttura
 
 L'ambiente è composto da tre container Docker:
